@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baliq Turlari va Narxlari</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        h1 i {
+            color: #00cec9;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .price-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .fish-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .fish-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .fish-card.selected {
+            border-color: #00cec9;
+            background-color: #f7fdff;
+        }
+        
+        .fish-card.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #00cec9;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .fish-icon {
+            font-size: 3rem;
+            color: #1a2980;
+            margin-bottom: 15px;
+        }
+        
+        .fish-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .fish-price {
+            font-size: 1.8rem;
+            color: #00b894;
+            font-weight: 700;
+        }
+        
+        .currency {
+            font-size: 1.2rem;
+            color: #636e72;
+        }
+        
+        .calculator {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+        
+        .amount-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .amount-input:focus {
+            outline: none;
+            border-color: #00cec9;
+            box-shadow: 0 0 0 3px rgba(0, 206, 201, 0.2);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 150px;
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(to right, #00b894, #00cec9);
+            color: white;
+        }
+        
+        .btn-calculate:hover {
+            background: linear-gradient(to right, #00a085, #00b7b3);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 184, 148, 0.3);
+        }
+        
+        .btn-reset {
+            background: #dfe6e9;
+            color: #2d3436;
+        }
+        
+        .btn-reset:hover {
+            background: #b2bec3;
+            transform: translateY(-3px);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result.active {
+            display: block;
+        }
+        
+        .result-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #00b894;
+            margin-bottom: 10px;
+        }
+        
+        .result-details {
+            font-size: 1.1rem;
+            color: #636e72;
+        }
+        
+        .fish-animation {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #1a2980;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #636e72;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .price-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-fish"></i> Baliq Turlari va Narxlari</h1>
+            <p class="subtitle">Baliq turini tanlang, summani kiriting va necha kilogramm olishingizni bilib oling</p>
+        </header>
+        
+        <div class="content">
+            <div class="price-list">
+                <div class="fish-card" data-fish="sazan" data-price="70000">
+                    <div class="fish-icon">
+                        <i class="fas fa-fish"></i>
+                    </div>
+                    <div class="fish-name">Sazan</div>
+                    <div class="fish-price">70.000 <span class="currency">so'm/kg</span></div>
+                </div>
+                
+                <div class="fish-card" data-fish="aq-baliq" data-price="60000">
+                    <div class="fish-icon">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <div class="fish-name">Oq Baliq</div>
+                    <div class="fish-price">60.000 <span class="currency">so'm/kg</span></div>
+                </div>
+                
+                <div class="fish-card" data-fish="peostriy" data-price="70000">
+                    <div class="fish-icon">
+                        <i class="fas fa-fish"></i>
+                    </div>
+                    <div class="fish-name">Peostriy</div>
+                    <div class="fish-price">70.000 <span class="currency">so'm/kg</span></div>
+                </div>
+            </div>
+            
+            <div class="calculator">
+                <div class="input-group">
+                    <label for="amount"><i class="fas fa-money-bill-wave"></i> Mavjud summangizni kiriting (so'm):</label>
+                    <input type="number" id="amount" class="amount-input" placeholder="Masalan: 140.000" min="0" step="1000">
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-calculate" id="calculate">
+                        <i class="fas fa-calculator"></i> Hisoblash
+                    </button>
+                    <button class="btn btn-reset" id="reset">
+                        <i class="fas fa-redo"></i> Tozalash
+                    </button>
+                </div>
+                
+                <div class="result" id="result">
+                    <div class="fish-animation">
+                        <i class="fas fa-fish"></i> <i class="fas fa-weight-hanging"></i>
+                    </div>
+                    <div class="result-title">Siz quyidagi miqdorda baliq olishingiz mumkin:</div>
+                    <div class="result-value" id="result-kg">0 kg</div>
+                    <div class="result-details" id="result-details"></div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Barcha narxlar 1 kilogramm uchun. &copy; 2023 Baliq Do'koni</p>
+        </footer>
+    </div>
+
+    <script>
+        // Baliq kartalarini tanlash
+        const fishCards = document.querySelectorAll('.fish-card');
+        let selectedFish = null;
+        let selectedPrice = null;
+        
+        fishCards.forEach(card => {
+            card.addEventListener('click', () => {
+                // Barcha kartalardan tanlangan klassni olib tashlash
+                fishCards.forEach(c => c.classList.remove('selected'));
+                
+                // Joriy kartani tanlash
+                card.classList.add('selected');
+                
+                // Tanlangan baliq ma'lumotlarini saqlash
+                selectedFish = card.getAttribute('data-fish');
+                selectedPrice = parseInt(card.getAttribute('data-price'));
+                
+                console.log(`Tanlangan baliq: ${selectedFish}, Narx: ${selectedPrice}`);
+            });
+        });
+        
+        // Hisoblash tugmasi
+        const calculateBtn = document.getElementById('calculate');
+        const resetBtn = document.getElementById('reset');
+        const amountInput = document.getElementById('amount');
+        const resultDiv = document.getElementById('result');
+        const resultKg = document.getElementById('result-kg');
+        const resultDetails = document.getElementById('result-details');
+        
+        calculateBtn.addEventListener('click', () => {
+            // Tanlangan baliqni tekshirish
+            if (!selectedFish) {
+                alert("Iltimos, baliq turini tanlang!");
+                return;
+            }
+            
+            // Summani tekshirish
+            const amount = parseInt(amountInput.value);
+            if (!amount || amount <= 0) {
+                alert("Iltimos, to'g'ri summa kiriting!");
+                amountInput.focus();
+                return;
+            }
+            
+            // Hisoblash
+            const kg = (amount / selectedPrice).toFixed(2);
+            
+            // Natijani ko'rsatish
+            resultKg.textContent = `${kg} kg`;
+            
+            // Baliq nomini o'zbek tilida ko'rsatish
+            let fishNameUz = "";
+            switch(selectedFish) {
+                case "sazan":
+                    fishNameUz = "Sazan";
+                    break;
+                case "aq-baliq":
+                    fishNameUz = "Oq Baliq";
+                    break;
+                case "peostriy":
+                    fishNameUz = "Peostriy";
+                    break;
+            }
+            
+            resultDetails.textContent = `${amount.toLocaleString('uz-UZ')} so'm bilan siz ${fishNameUz} baliqidan ${kg} kilogramm olishingiz mumkin.`;
+            
+            // Natijani ko'rsatish animatsiyasi
+            resultDiv.classList.add('active');
+            
+            // Baliq animatsiyasi
+            const fishIcon = document.querySelector('.fish-animation');
+            fishIcon.innerHTML = '<i class="fas fa-fish"></i> <i class="fas fa-weight-hanging"></i>';
+            setTimeout(() => {
+                fishIcon.innerHTML = '<i class="fas fa-fish" style="color:#00b894"></i> <i class="fas fa-weight-hanging"></i>';
+            }, 300);
+        });
+        
+        // Tozalash tugmasi
+        resetBtn.addEventListener('click', () => {
+            // Barcha tanlovlarni tozalash
+            fishCards.forEach(c => c.classList.remove('selected'));
+            selectedFish = null;
+            selectedPrice = null;
+            
+            // Inputlarni tozalash
+            amountInput.value = '';
+            
+            // Natijani yashirish
+            resultDiv.classList.remove('active');
+            
+            // Fokusni inputga qaytarish
+            amountInput.focus();
+        });
+        
+        // Inputda Enter tugmasi bosilganda hisoblash
+        amountInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                calculateBtn.click();
+            }
+        });
+        
+        // Dastur yuklanganda birinchi baliqni tanlash
+        window.addEventListener('DOMContentLoaded', () => {
+            // Birinchi baliqni tanlash
+            fishCards[0].classList.add('selected');
+            selectedFish = fishCards[0].getAttribute('data-fish');
+            selectedPrice = parseInt(fishCards[0].getAttribute('data-price'));
+            
+            // Inputga fokus qilish
+            amountInput.focus();
+        });
+    </script>
+</body>
+</html>
